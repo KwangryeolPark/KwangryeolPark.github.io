@@ -469,6 +469,100 @@
             border-radius: 6px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
         }
+
+        /* Gallery */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 225px), 1fr));
+            gap: 18px;
+        }
+
+        .gallery-empty {
+            margin: 0;
+            color: var(--light-text);
+        }
+
+        .gallery-grid:has(.gallery-card) + .gallery-empty {
+            display: none;
+        }
+
+        .gallery-card {
+            display: block;
+            overflow: hidden;
+            border: 1px solid var(--light-gold);
+            border-radius: 8px;
+            color: var(--text-color);
+        }
+
+        .gallery-card:hover,
+        .gallery-card:focus-visible {
+            color: var(--primary-color);
+            text-decoration: none;
+            outline: 2px solid var(--primary-color);
+            outline-offset: 3px;
+        }
+
+        .gallery-preview {
+            display: grid;
+            place-items: center;
+            box-sizing: border-box;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            padding: 12px;
+            object-fit: contain;
+            background: var(--background-color);
+            border-bottom: 1px solid var(--light-gold);
+            color: var(--primary-color);
+        }
+
+        .gallery-caption {
+            display: block;
+            padding: 12px 14px;
+        }
+
+        .gallery-caption small {
+            display: block;
+            color: var(--light-text);
+        }
+
+        .gallery-dialog {
+            box-sizing: border-box;
+            max-width: calc(100vw - 24px);
+            max-height: calc(100dvh - 24px);
+            padding: 12px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--background-color);
+            color: var(--text-color);
+        }
+
+        .gallery-dialog::backdrop {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .gallery-dialog form {
+            margin: 0 0 8px;
+            text-align: right;
+        }
+
+        .gallery-dialog button {
+            padding: 5px 12px;
+            border: 1px solid var(--primary-color);
+            border-radius: 4px;
+            background: var(--primary-color);
+            color: white;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .gallery-dialog img {
+            display: block;
+            max-width: 100%;
+            max-height: calc(100dvh - 96px);
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
     </style>
 </head>
 <body>
@@ -509,6 +603,7 @@
 
             <a href="#activities">Professional Activities</a>
 
+            <a href="#gallery">Gallery</a>
             <a href="#skills">Technical Skills & Expertise</a>
 
             <a href="#interests">Research Interests</a>
@@ -867,6 +962,44 @@
 
             </section>
 
+            <section class="section" id="gallery">
+                <h2>Gallery</h2>
+                <div class="gallery-grid">
+                    <!-- PNG example. Place the files under figures/gallery/ and uncomment this card.
+                    <a class="gallery-card" href="figures/gallery/award.png" data-gallery-image>
+                        <img class="gallery-preview" src="figures/gallery/award.png"
+                             alt="" loading="lazy" decoding="async">
+                        <span class="gallery-caption">
+                            <strong>Award title</strong>
+                            <small>Issuing organization · Year</small>
+                        </span>
+                    </a>
+                    -->
+
+                    <!-- PDF example. Use a capture of the first page for the PNG thumbnail.
+                         If there is no thumbnail, replace the img with:
+                         <span class="gallery-preview" aria-hidden="true">PDF</span>
+                    <a class="gallery-card" href="figures/gallery/certificate.pdf"
+                       target="_blank" rel="noopener">
+                        <img class="gallery-preview" src="figures/gallery/certificate-thumb.png"
+                             alt="" loading="lazy" decoding="async">
+                        <span class="gallery-caption">
+                            <strong>Certificate title</strong>
+                            <small>Issuing organization · Year · PDF (opens in a new tab)</small>
+                        </span>
+                    </a>
+                    -->
+                </div>
+                <p class="gallery-empty">No gallery items yet.</p>
+
+                <dialog class="gallery-dialog" id="gallery-image-preview" aria-label="Gallery image preview">
+                    <form method="dialog">
+                        <button type="submit" autofocus>Close</button>
+                    </form>
+                    <img alt="">
+                </dialog>
+            </section>
+
             <section class="section" id="skills">
 
                 <h2>Technical Skills & Expertise</h2>
@@ -1012,6 +1145,29 @@
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape') lightbox.classList.remove('open');
         });
+
+        const galleryDialog = document.getElementById('gallery-image-preview');
+        const galleryImage = galleryDialog.querySelector('img');
+
+        if (typeof galleryDialog.showModal === 'function') {
+            document.querySelectorAll('[data-gallery-image]').forEach(link => {
+                link.addEventListener('click', event => {
+                    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                    galleryImage.alt = link.querySelector('.gallery-caption strong').textContent.trim();
+                    galleryImage.src = link.href;
+                    galleryDialog.showModal();
+                });
+            });
+
+            galleryDialog.addEventListener('click', event => {
+                if (event.target === galleryDialog) galleryDialog.close();
+            });
+
+            galleryDialog.addEventListener('close', () => {
+                if (!galleryDialog.open) galleryImage.removeAttribute('src');
+            });
+        }
     </script>
 </body>
 
