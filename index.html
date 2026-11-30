@@ -483,8 +483,17 @@
         /* Gallery */
         .gallery-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(min(100%, 225px), 1fr));
+            grid-auto-flow: column;
+            grid-auto-columns: min(80%, 270px);
             gap: 18px;
+            overflow-x: auto;
+            padding: 4px 4px 10px;
+            scroll-snap-type: x proximity;
+            scroll-padding-inline: 4px;
+        }
+        
+        .gallery-grid > .gallery-card {
+            scroll-snap-align: start;
         }
 
         .gallery-empty {
